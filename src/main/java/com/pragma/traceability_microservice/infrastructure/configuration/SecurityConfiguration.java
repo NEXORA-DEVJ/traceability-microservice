@@ -1,0 +1,56 @@
+package com.pragma.traceability_microservice.infrastructure.configuration;
+
+import com.pragma.traceability_microservice.domain.model.RoleName;
+import com.pragma.traceability_microservice.infrastructure.input.rest.ApiPaths;
+import com.pragma.traceability_microservice.infrastructure.security.JwtAuthenticationFilter;
+import com.pragma.traceability_microservice.infrastructure.security.JwtTokenParser;
+import com.pragma.traceability_microservice.infrastructure.security.RestAccessDeniedHandler;
+import com.pragma.traceability_microservice.infrastructure.security.RestAuthenticationEntryPoint;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+@Configuration
+@EnableWebSecurity
+@RequiredArgsConstructor
+public class SecurityConfiguration {
+
+    private static final String ERROR_PATH = "/error";
+    private static final String[] DOCUMENTATION_PATHS = {"/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"};
+
+    private final JwtTokenParser jwtTokenParser;
+    private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+    private final RestAccessDeniedHandler restAccessDeniedHandler;
+
+    // CSRF is disabled on purpose: the token travels in the Authorization header, not in cookies.
+    @SuppressWarnings("java:S4502")
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(DOCUMENTATION_PATHS).permitAll()
+                        .requestMatchers(ERROR_PATH).permitAll()
+                        .requestMatchers(HttpMethod.POST, ApiPaths.TRACES)
+                        .hasAnyRole(RoleName.CLIENT.name(), RoleName.EMPLOYEE.name())
+                        .requestMatchers(HttpMethod.GET, ApiPaths.ORDER_TRACES).hasRole(RoleName.CLIENT.name())
+                        .anyRequest().authenticated())
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(restAuthenticationEntryPoint)
+                        .accessDeniedHandler(restAccessDeniedHandler))
+                .addFilterBefore(new JwtAuthenticationFilter(jwtTokenParser), UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
+    }
+}
