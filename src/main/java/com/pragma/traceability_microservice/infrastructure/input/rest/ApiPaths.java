@@ -7,6 +7,8 @@ public final class ApiPaths {
     public static final String TRACES = API_V1 + "/traces";
     public static final String ORDER_SEGMENT = "/orders/{orderId}";
     public static final String ORDER_TRACES = TRACES + ORDER_SEGMENT;
+    public static final String EFFICIENCY_SEGMENT = "/restaurants/{restaurantId}/efficiency";
+    public static final String RESTAURANT_EFFICIENCY = TRACES + EFFICIENCY_SEGMENT;
 
     private ApiPaths() {
         throw new IllegalStateException("Utility class");

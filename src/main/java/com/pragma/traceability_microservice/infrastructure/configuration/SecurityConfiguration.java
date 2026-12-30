@@ -45,6 +45,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, ApiPaths.TRACES)
                         .hasAnyRole(RoleName.CLIENT.name(), RoleName.EMPLOYEE.name())
                         .requestMatchers(HttpMethod.GET, ApiPaths.ORDER_TRACES).hasRole(RoleName.CLIENT.name())
+                        .requestMatchers(HttpMethod.GET, ApiPaths.RESTAURANT_EFFICIENCY).hasRole(RoleName.OWNER.name())
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(restAuthenticationEntryPoint)
