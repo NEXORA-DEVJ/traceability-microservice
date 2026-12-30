@@ -1,5 +1,6 @@
 package com.pragma.traceability_microservice.infrastructure.exceptionhandler;
 
+import com.pragma.traceability_microservice.domain.exception.ExternalServiceException;
 import com.pragma.traceability_microservice.domain.exception.InvalidOrderTraceDataException;
 import com.pragma.traceability_microservice.domain.exception.NotOrderClientException;
 import com.pragma.traceability_microservice.domain.exception.OrderTraceNotFoundException;
@@ -36,6 +37,13 @@ class ControllerAdvisorTest {
 
         assertResponse(controllerAdvisor.handleForbiddenOperationException(new NotOrderClientException(DOMAIN_MESSAGE)),
                 HttpStatus.FORBIDDEN, DOMAIN_MESSAGE);
+    }
+
+    @Test
+    void shouldReturnServiceUnavailableWhenAnotherServiceFails() {
+
+        assertResponse(controllerAdvisor.handleExternalServiceException(new ExternalServiceException(DOMAIN_MESSAGE)),
+                HttpStatus.SERVICE_UNAVAILABLE, DOMAIN_MESSAGE);
     }
 
     @Test
