@@ -9,4 +9,6 @@ public interface IOrderTracePersistencePort {
     void saveTrace(OrderTrace orderTrace);
 
     List<OrderTrace> findByOrderIdInChronologicalOrder(Long orderId);
+
+    List<OrderTrace> findByRestaurantIdInChronologicalOrder(Long restaurantId);
 }

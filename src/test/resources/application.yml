@@ -2,5 +2,9 @@ spring:
   mongodb:
     uri: mongodb://localhost:27017/traceability_test_db?serverSelectionTimeoutMS=500
 
+external:
+  food-court-service:
+    url: http://localhost:8082
+
 jwt:
   secret: 8avspe3j/uXV/QE0ccnNZdLV6t+jXvKsD1Wozb8nJyw=

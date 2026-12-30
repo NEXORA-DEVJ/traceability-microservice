@@ -8,4 +8,6 @@ import java.util.List;
 public interface IOrderTraceRepository extends MongoRepository<OrderTraceDocument, String> {
 
     List<OrderTraceDocument> findAllByOrderIdOrderByChangedAtAsc(Long orderId);
+
+    List<OrderTraceDocument> findAllByRestaurantIdOrderByChangedAtAsc(Long restaurantId);
 }

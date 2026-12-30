@@ -19,5 +19,9 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
+external:
+  food-court-service:
+    url: ${FOOD_COURT_SERVICE_URL:http://localhost:8082}
+
 jwt:
   secret: ${JWT_SECRET:wnH5PzzK31r48puQaA0EcCdA9vGm5qDmDqfuqwfuLHA=}

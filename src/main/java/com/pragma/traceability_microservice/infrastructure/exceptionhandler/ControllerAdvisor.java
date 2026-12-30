@@ -1,5 +1,6 @@
 package com.pragma.traceability_microservice.infrastructure.exceptionhandler;
 
+import com.pragma.traceability_microservice.domain.exception.ExternalServiceException;
 import com.pragma.traceability_microservice.domain.exception.ForbiddenOperationException;
 import com.pragma.traceability_microservice.domain.exception.InvalidDataException;
 import com.pragma.traceability_microservice.domain.exception.ResourceNotFoundException;
@@ -43,6 +44,12 @@ public class ControllerAdvisor {
     public ResponseEntity<ExceptionResponse> handleForbiddenOperationException(ForbiddenOperationException exception) {
 
         return buildResponse(exception.getMessage(), HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(ExternalServiceException.class)
+    public ResponseEntity<ExceptionResponse> handleExternalServiceException(ExternalServiceException exception) {
+
+        return buildResponse(exception.getMessage(), HttpStatus.SERVICE_UNAVAILABLE);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
