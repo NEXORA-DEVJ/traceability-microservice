@@ -4,7 +4,6 @@ import com.pragma.traceability_microservice.application.dto.response.EmployeeEff
 import com.pragma.traceability_microservice.application.dto.response.OrderEfficiencyResponseDto;
 import com.pragma.traceability_microservice.application.dto.response.RestaurantEfficiencyResponseDto;
 import com.pragma.traceability_microservice.application.handler.IRestaurantEfficiencyHandler;
-import com.pragma.traceability_microservice.domain.exception.DomainException;
 import com.pragma.traceability_microservice.domain.exception.ExternalServiceException;
 import com.pragma.traceability_microservice.domain.exception.NotRestaurantOwnerException;
 import com.pragma.traceability_microservice.domain.exception.RestaurantNotFoundException;
@@ -68,7 +67,7 @@ class RestaurantEfficiencyRestControllerTest {
 
     @ParameterizedTest
     @MethodSource("domainErrors")
-    void shouldTranslateDomainErrors(DomainException domainError, int expectedStatus) throws Exception {
+    void shouldTranslateDomainErrors(RuntimeException domainError, int expectedStatus) throws Exception {
 
         when(restaurantEfficiencyHandler.findEfficiencyOfRestaurant(RESTAURANT_ID)).thenThrow(domainError);
 
