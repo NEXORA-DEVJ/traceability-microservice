@@ -2,6 +2,7 @@ package com.pragma.traceability_microservice.infrastructure.output.mongo.adapter
 
 import com.pragma.traceability_microservice.domain.model.OrderTrace;
 import com.pragma.traceability_microservice.domain.spi.IOrderTracePersistencePort;
+import com.pragma.traceability_microservice.infrastructure.output.mongo.document.OrderTraceDocument;
 import com.pragma.traceability_microservice.infrastructure.output.mongo.mapper.IOrderTraceDocumentMapper;
 import com.pragma.traceability_microservice.infrastructure.output.mongo.repository.IOrderTraceRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,8 +26,18 @@ public class OrderTraceMongoAdapter implements IOrderTracePersistencePort {
     @Override
     public List<OrderTrace> findByOrderIdInChronologicalOrder(Long orderId) {
 
-        return orderTraceRepository.findAllByOrderIdOrderByChangedAtAsc(orderId)
-                .stream()
+        return toOrderTraces(orderTraceRepository.findAllByOrderIdOrderByChangedAtAsc(orderId));
+    }
+
+    @Override
+    public List<OrderTrace> findByRestaurantIdInChronologicalOrder(Long restaurantId) {
+
+        return toOrderTraces(orderTraceRepository.findAllByRestaurantIdOrderByChangedAtAsc(restaurantId));
+    }
+
+    private List<OrderTrace> toOrderTraces(List<OrderTraceDocument> orderTraceDocuments) {
+
+        return orderTraceDocuments.stream()
                 .map(orderTraceDocumentMapper::toOrderTrace)
                 .toList();
     }

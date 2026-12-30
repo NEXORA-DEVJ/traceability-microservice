@@ -24,6 +24,7 @@ import static org.mockito.Mockito.when;
 class OrderTraceMongoAdapterTest {
 
     private static final Long ORDER_ID = 30L;
+    private static final Long RESTAURANT_ID = 5L;
     private static final LocalDateTime CHANGED_AT = LocalDateTime.of(2026, 12, 28, 12, 30);
 
     @Mock
@@ -74,6 +75,17 @@ class OrderTraceMongoAdapterTest {
 
         assertEquals(List.of("a", "b"), orderTraces.stream().map(OrderTrace::getId).toList());
         assertEquals(OrderStatus.IN_PREPARATION, orderTraces.getLast().getNewStatus());
+    }
+
+    @Test
+    void shouldReturnTracesOfTheRestaurantInTheOrderOfTheRepository() {
+
+        when(orderTraceRepository.findAllByRestaurantIdOrderByChangedAtAsc(RESTAURANT_ID)).thenReturn(List.of(
+                buildDocument("a", OrderStatus.PENDING), buildDocument("b", OrderStatus.CANCELLED)));
+
+        List<OrderTrace> orderTraces = orderTraceMongoAdapter.findByRestaurantIdInChronologicalOrder(RESTAURANT_ID);
+
+        assertEquals(List.of("a", "b"), orderTraces.stream().map(OrderTrace::getId).toList());
     }
 
     private OrderTraceDocument buildDocument(String id, OrderStatus newStatus) {

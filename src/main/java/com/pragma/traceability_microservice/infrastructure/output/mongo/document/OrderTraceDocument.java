@@ -20,8 +20,10 @@ public class OrderTraceDocument {
     @Indexed
     private Long orderId;
 
-    private Long clientId;
+    @Indexed
     private Long restaurantId;
+
+    private Long clientId;
     private OrderStatus previousStatus;
     private OrderStatus newStatus;
     private LocalDateTime changedAt;
